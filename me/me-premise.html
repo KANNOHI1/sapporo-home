@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>前提と出どころ</title>
+<style>
+:root{--bg:#F6F7F4;--panel:#FFFFFF;--ink:#17211D;--ink3:#5C6B64;--bd:#D9DFDA}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",sans-serif;font-size:14px;line-height:1.7}
+main{max-width:760px;margin:0 auto;padding:14px 12px 40px}
+.hdr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+h1{font-size:20px;margin:0}
+h2{font-size:15px;margin:0 0 6px}
+.hdr span,.lead{font-size:12.5px;color:var(--ink3)}
+.lead{margin:0 0 12px}
+.panel{background:var(--panel);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.panel p{margin:6px 0 0}
+.panel ul{margin:4px 0 0;padding-left:20px}
+.num{font-variant-numeric:tabular-nums}
+[data-v]{font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<header class="hdr"><h1>前提と出どころ</h1><span id="pmAsof"></span></header>
+<p class="lead">住まいの一覧・物件ページ・資産の見通しに出ている数字が、何を前提にしているかをまとめたページ。読むだけで、ここで何かを選んでも一覧の計算は変わらない。</p>
+
+<section class="panel" data-pm="money">
+ <h2>家を買うのに使えるお金</h2>
+ <p>東京の家の売却で口座に入るお金は、計画として <span class="num" data-v="proceeds_plan"></span> 万で置いている。</p>
+ <p>そこから、車と移住のために取っておく <span class="num" data-v="reserve"></span> 万と、先に NISA へ入れる <span class="num" data-v="nisa_first"></span> 万を引き、今ある貯金から回す <span class="num" data-v="have"></span> 万を足す。残りの <span class="num" data-v="cash_frame"></span> 万が、頭金と買う時の費用に使える額。</p>
+ <p>買う時の費用（仲介手数料・登記など）は、価格の <span class="num" data-v="cost"></span>% で見ている（仲介手数料が半額になる前提）。売主から直接買う住戸は <span class="num" data-v="cost_direct"></span>%。</p>
+ <p>頭金は「使える額 − 買う時の費用」、借りる額は「価格 − 頭金」。</p>
+ <p>手元に残す NISA の目標は、安全の線が <span class="num" data-v="nisa_safe"></span> 万、理想の線が <span class="num" data-v="nisa_ideal"></span> 万。</p>
+</section>
+
+<section class="panel" data-pm="monthly">
+ <h2>カードの「毎月の支払い」</h2>
+ <p>ローンの返済（金利 <span class="num" data-v="rate_act"></span>%・<span class="num" data-v="loan_years"></span> 年・毎月同じ額を返す形）に、管理費・修繕積立・駐車場・そのほか毎月かかる費用（町内会費など）と、固定資産税の月割を足した額。</p>
+ <p>固定資産税の月割は、どの住戸も月 <span class="num" data-v="tax_month"></span> 円で置いている。</p>
+</section>
+
+<section class="panel" data-pm="judge">
+ <h2>範囲内・範囲外・× の決まり</h2>
+ <p>金利が <span class="num" data-v="rate_var"></span>% まで上がった場合の毎月の支払い（固定資産税の月割は除く）が、月 <span class="num" data-v="budget_month"></span> 万以内なら「範囲内」。カードの「毎月の支払い」とは別の、判定のための額で比べている。</p>
+ <p>超える住戸は「範囲外」で、範囲内に入るのに要る値下げを「あと ○○ 万」と出す。</p>
+ <p>その値下げが価格の <span class="num" data-v="drop_p90"></span>% を超える住戸は「×」。この割合は、これまでの掲載で実際にあった値下げの幅のうち、大きいほうから数えて 1 割の境目。値下げでは届かない住戸（管理費などだけで上限を超える・使える額が買う時の費用に届かない）も「×」。</p>
+ <p>範囲内と範囲外を分ける線は、家族ページの「予算内／予算外」と同じ 1 本。</p>
+</section>
+
+<section class="panel" data-pm="rate">
+ <h2>金利</h2>
+ <ul>
+  <li>実際に借りる時の見込み: <span class="num" data-v="rate_act"></span>%（変動金利。まだ決まっていない仮の値）</li>
+  <li>金利が上がっても払えるかを確かめる時: <span class="num" data-v="rate_var"></span>%（範囲内・範囲外の判定に使う）</li>
+  <li>全期間固定で借りる場合: <span class="num" data-v="rate_fix"></span>%</li>
+ </ul>
+</section>
+
+<section class="panel" data-pm="rent">
+ <h2>借りる場合との比較</h2>
+ <p>借りる場合の家賃は月 <span class="num" data-v="rent_median"></span> 万（条件の合う賃貸の募集を集めた真ん中の額。駐車場と管理費を含む）。勤め先の家賃補助は月 <span class="num" data-v="rent_subsidy"></span> 万を <span class="num" data-v="rent_subsidy_years"></span> 年間。</p>
+ <p>買う場合と借りる場合で毎月出ていくお金の差を、年 <span class="num" data-v="bvr_ret_real"></span>%（物価の上がりを除いた利回り）で <span class="num" data-v="bvr_horizon"></span> 年間運用したとして比べ、今のお金の価値に直して出している。</p>
+</section>
+
+<section class="panel" data-pm="exit">
+ <h2>手放す時の価値</h2>
+ <p>15 年後の価値は、値上がりの率をどの区も同じ（<span class="num" data-v="n_wards"></span> 区の平均。物価の上がりを除いて年 <span class="num" data-v="drift_eq_real"></span>%）にそろえ、築年による値下がりだけを区ごとに変えて出している。売りやすさ（買い手がつくまでの早さ）は入っていない。</p>
+</section>
+
+<section class="panel" data-pm="life">
+ <h2>資産の見通し</h2>
+ <p>札幌での毎月の生活費は <span class="num" data-v="living"></span> 万（目標の額）、HK の年収（額面）は 60 歳まで <span class="num" data-v="gross"></span> 万で置いている。物価は毎年 <span class="num" data-v="inflation"></span>% 上がるとして、金額は今のお金の価値に直して出している。</p>
+ <p>「標準」は、下のどちらの条件も入れない場合。</p>
+ <p>「悪い条件が重なった場合」に入れている条件:</p>
+ <ul data-line="low"></ul>
+ <p>「良い条件が重なった場合」に入れている条件:</p>
+ <ul data-line="high"></ul>
+</section>
+
+<section class="panel" data-pm="source">
+ <h2>数字の出どころ</h2>
+ <p>管理費・修繕積立・駐車場代は、売り出しの掲載に書いてある実際の額。掲載に無い項目は、くわしく調べた物件に限り、近い物件の実際の額から推定し、推定であることを画面に書いている。</p>
+ <p>駐車場が「推定（掲載に記載なし）」の物件は、掲載の駐車場の欄が空で、敷地の中にあるか決められないもの。点数は真ん中（<span class="num" data-v="park_w"></span> 点のうち <span class="num" data-v="park_half"></span> 点）を仮に入れている。</p>
+ <p>治安の件数は、<span data-v="crime_period"></span>。</p>
+ <p>物件の情報は、<span data-v="as_of"></span> の時点。</p>
+</section>
+
+<section class="panel" data-pm="pool">
+ <h2>一覧に出している住戸</h2>
+ <p><span class="num" data-v="gate_y0"></span> 年以降に建った 3LDK 以上の住戸から、土砂災害のおそれがある場所・1 階・賃貸中・学区の評価が C の住戸を除いている。</p>
+ <p>洪水は、<span data-v="gate_flood_over"></span> 以上浸かる想定の場所を除き、<span data-v="gate_flood_band"></span> 浸かる想定の場所では、1 階を含む住戸と階が読めない住戸を除いている（いちばん下の階が <span class="num" data-v="gate_min_floor"></span> 階以上の住戸は残す）。</p>
+ <p><span data-v="gate_y_check"></span> 年に建った住戸には「<span data-v="gate_ac_tag"></span>」の印を付けている。</p>
+ <p>こうして残って順位を付けている住戸は <span class="num" data-v="n"></span> 件。このほか、間取りや学区がまだ分からず情報待ちの住戸が <span class="num" data-v="waiting"></span> 件ある。</p>
+</section>
+</main>
+<script>
+const P={"as_of": "2026-12-18 04:44（毎朝の自動更新）", "n": 239, "waiting": 2, "proceeds_plan": 2700, "reserve": 350, "nisa_first": 1500, "have": 0, "cash_frame": 850, "nisa_safe": 1500, "nisa_ideal": 2000, "cost": 0.035, "cost_direct": 0.02, "rate_act": 2.0, "rate_var": 2.7, "rate_fix": 3.46, "loan_years": 35, "budget_month": 18.99, "tax_month": 8333, "drop_p90": 0.1146, "rent_median": 18.93, "rent_subsidy": 4.5, "rent_subsidy_years": 6, "bvr_ret_real": 0.04, "bvr_horizon": 26, "park_w": 8, "n_wards": 10, "drift_eq_real": 0.0073, "crime_period": "2025-09〜2026-08 の発生分・2026-09-15 取得", "gate": {"y0": 2000, "y_check": "2000〜2002", "ac_tag": "△ 修繕・断熱を確認", "flood_band": "0.5〜3m", "flood_over": "3m", "min_floor": 2}, "living": 34.5, "gross": 800, "inflation": 0.02, "low": ["母の介護（95 歳まで・民間施設で待つ）", "60〜64 歳の給与 450 万", "金利 2030 年から 3.25%", "基礎年金の目減り −17%", "退職金 800 万", "専有部の更新 380 万"], "high": ["60〜64 歳の給与 680 万", "退職金 1,400 万", "基礎年金の目減りなし", "金利 2029 年から 2.25%", "大学は国公立・自宅", "専有部の更新 250 万", "修繕積立の値上げが小さく、一時金なし"]};
+const man=v=>Number(v).toLocaleString("en-US"), pct=v=>(v*100).toFixed(1), raw=v=>String(v);
+const SHOW={};
+for(const k of ["n","waiting","proceeds_plan","reserve","nisa_first","have","cash_frame","nisa_safe","nisa_ideal","tax_month","gross"]) SHOW[k]=man(P[k]);
+for(const k of ["cost","cost_direct","drop_p90","bvr_ret_real","inflation"]) SHOW[k]=pct(P[k]);
+for(const k of ["rate_act","rate_var","rate_fix","loan_years","budget_month","rent_median","rent_subsidy","rent_subsidy_years","bvr_horizon","park_w","n_wards","living","as_of","crime_period"]) SHOW[k]=raw(P[k]);
+for(const k in P.gate) SHOW["gate_"+k]=raw(P.gate[k]);
+SHOW.park_half=raw(P.park_w/2);
+SHOW.drift_eq_real=(P.drift_eq_real>=0?"+":"")+pct(P.drift_eq_real);
+document.querySelectorAll("[data-v]").forEach(e=>{e.textContent=SHOW[e.dataset.v];});
+for(const k of ["low","high"]){
+  const ul=document.querySelector(`[data-line="${k}"]`);
+  for(const s of P[k]){const li=document.createElement("li"); li.textContent=s; ul.appendChild(li);}
+}
+document.getElementById("pmAsof").textContent="データ "+P.as_of;
+</script>
+</body>
+</html>

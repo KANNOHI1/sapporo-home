@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>2109 売却の入金</title>
+<style>
+:root{--bg:#F6F7F4;--panel:#FFFFFF;--card2:#EFF2EE;--ink:#17211D;--ink3:#5C6B64;--ink4:#7A8881;--bd:#D9DFDA;--ok:#1F7A4D;--bad:#B3402E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",sans-serif;font-size:14px;line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:14px 12px 40px}
+.hdr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+h1{font-size:20px;margin:0}
+h2{font-size:15px;margin:0 0 8px}
+.hdr span,.line{font-size:12.5px;color:var(--ink3)}
+.panel{background:var(--panel);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.line{margin:6px 0 0}
+.num{font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink3);font-weight:700}
+.f select,.f input{font:inherit;font-weight:400;color:var(--ink);padding:6px 8px;border:1px solid var(--bd);border-radius:6px;background:#fff;min-width:0}
+.row{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;font-size:13px;color:var(--ink3);font-weight:700}
+.big{font-size:26px;font-weight:700;color:var(--ink)}
+.unit{font-size:13px;margin-left:3px;color:var(--ink3)}
+#slMargin[data-sign="plus"]{color:var(--ok);font-weight:700}
+#slMargin[data-sign="minus"]{color:var(--bad);font-weight:700}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}
+th{font-size:11.5px;color:var(--ink3);font-weight:700}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+tr[data-t2="center"] td{background:var(--card2);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<header class="hdr"><h1>2109 売却の入金</h1><span id="slAsof"></span></header>
+<p class="line" id="slNone" hidden>入金額の表がまだ無いので、このページに出せる数字はありません。</p>
+<div id="slBody">
+ <section class="panel" data-sale="plan" id="slPlanBox">
+  <h2>家選びの計算に使っている額</h2>
+  <p class="line">住まいの一覧は、売却の入金の計画 <b class="num"><span id="slPlan"></span> 万</b>で計算している。このページで価格や決済月を選んでも、一覧の計算は変わらない。</p>
+ </section>
+ <section class="panel" data-sale="t2" id="slT2" hidden>
+  <h2>今の相場の見込みで売れた場合（型②）</h2>
+  <p class="line" style="margin:0 0 6px">契約する月ごとの相場の見込みの価格と、口座への入金額。色のついた行が、今の判定で見ている月。</p>
+  <div class="tbl-wrap"><table>
+   <thead><tr><th>契約する月</th><th>決済月</th><th>価格</th><th>入金額</th><th><span data-target></span> 万との差</th></tr></thead>
+   <tbody id="slT2Rows"></tbody>
+  </table></div>
+ </section>
+ <section class="panel" data-sale="t1">
+  <h2>この価格で売れた場合（型①）</h2>
+  <div class="grid">
+   <label class="f">成約価格（万）<select id="slPrice"></select></label>
+   <label class="f" id="slCustomWrap" hidden>自由入力（万）<input type="number" id="slCustom" step="10"></label>
+   <label class="f">決済月<select id="slMonth"></select></label>
+  </div>
+  <div class="row"><span>口座への入金額</span><span class="big num"><span id="slNet">—</span><span class="unit">万</span></span></div>
+  <p class="line" id="slInterp" hidden>選択肢に無い価格なので、近い 2 つの価格の間を直線で補った値。</p>
+  <p class="line num" id="slMargin"></p>
+  <p class="line num" id="slFloor"></p>
+ </section>
+ <section class="panel" data-sale="note">
+  <p class="line" style="margin:0" id="slFee"></p>
+  <p class="line">入金 <span data-target></span> 万は絶対の線ではない（キリのいい目安で、市況に合わせて下げていく）。価格を動かす判断のときは、入金額とこの額との差を必ず見る。</p>
+ </section>
+</div>
+</main>
+<script>
+const S={"as_of": "2026-12-18", "floor_target": 3000, "ladder": [11950, 11730, 11450, 11280, 11220, 10980, 10960, 10930, 10880, 10700, 10580, 10450], "months": ["2027-01", "2027-02", "2027-03", "2027-04", "2027-05", "2027-06", "2027-07"], "default_price": 10700, "default_month": "2027-03", "fee_text": "成約価格の 1%・税込。2026-10-04 の媒介契約", "plan": 2700, "labels": {"10930": "今の売出", "10700": "着地の見込み"}, "cells": [{"price": 11950, "month": "2027-01", "net": 3801}, {"price": 11730, "month": "2027-01", "net": 3669}, {"price": 11450, "month": "2027-01", "net": 3502}, {"price": 11280, "month": "2027-01", "net": 3400}, {"price": 11220, "month": "2027-01", "net": 3349}, {"price": 10980, "month": "2027-01", "net": 3111}, {"price": 10960, "month": "2027-01", "net": 3091}, {"price": 10930, "month": "2027-01", "net": 3062}, {"price": 10880, "month": "2027-01", "net": 3012}, {"price": 10700, "month": "2027-01", "net": 2834}, {"price": 10580, "month": "2027-01", "net": 2715}, {"price": 10450, "month": "2027-01", "net": 2586}, {"price": 9000, "month": "2027-01", "net": 1151}, {"price": 9250, "month": "2027-01", "net": 1398}, {"price": 9500, "month": "2027-01", "net": 1646}, {"price": 9750, "month": "2027-01", "net": 1893}, {"price": 10000, "month": "2027-01", "net": 2141}, {"price": 10250, "month": "2027-01", "net": 2388}, {"price": 10500, "month": "2027-01", "net": 2636}, {"price": 10750, "month": "2027-01", "net": 2883}, {"price": 11000, "month": "2027-01", "net": 3131}, {"price": 11250, "month": "2027-01", "net": 3378}, {"price": 11500, "month": "2027-01", "net": 3532}, {"price": 11750, "month": "2027-01", "net": 3681}, {"price": 12000, "month": "2027-01", "net": 3831}, {"price": 12250, "month": "2027-01", "net": 3980}, {"price": 12500, "month": "2027-01", "net": 4129}, {"price": 11950, "month": "2027-02", "net": 3814}, {"price": 11730, "month": "2027-02", "net": 3683}, {"price": 11450, "month": "2027-02", "net": 3515}, {"price": 11280, "month": "2027-02", "net": 3414}, {"price": 11220, "month": "2027-02", "net": 3362}, {"price": 10980, "month": "2027-02", "net": 3124}, {"price": 10960, "month": "2027-02", "net": 3105}, {"price": 10930, "month": "2027-02", "net": 3075}, {"price": 10880, "month": "2027-02", "net": 3025}, {"price": 10700, "month": "2027-02", "net": 2847}, {"price": 10580, "month": "2027-02", "net": 2728}, {"price": 10450, "month": "2027-02", "net": 2600}, {"price": 9000, "month": "2027-02", "net": 1164}, {"price": 9250, "month": "2027-02", "net": 1412}, {"price": 9500, "month": "2027-02", "net": 1659}, {"price": 9750, "month": "2027-02", "net": 1907}, {"price": 10000, "month": "2027-02", "net": 2154}, {"price": 10250, "month": "2027-02", "net": 2402}, {"price": 10500, "month": "2027-02", "net": 2649}, {"price": 10750, "month": "2027-02", "net": 2897}, {"price": 11000, "month": "2027-02", "net": 3144}, {"price": 11250, "month": "2027-02", "net": 3392}, {"price": 11500, "month": "2027-02", "net": 3545}, {"price": 11750, "month": "2027-02", "net": 3694}, {"price": 12000, "month": "2027-02", "net": 3844}, {"price": 12250, "month": "2027-02", "net": 3993}, {"price": 12500, "month": "2027-02", "net": 4143}, {"price": 11950, "month": "2027-03", "net": 3827}, {"price": 11730, "month": "2027-03", "net": 3696}, {"price": 11450, "month": "2027-03", "net": 3528}, {"price": 11280, "month": "2027-03", "net": 3427}, {"price": 11220, "month": "2027-03", "net": 3375}, {"price": 10980, "month": "2027-03", "net": 3138}, {"price": 10960, "month": "2027-03", "net": 3118}, {"price": 10930, "month": "2027-03", "net": 3088}, {"price": 10880, "month": "2027-03", "net": 3039}, {"price": 10700, "month": "2027-03", "net": 2860}, {"price": 10580, "month": "2027-03", "net": 2742}, {"price": 10450, "month": "2027-03", "net": 2613}, {"price": 9000, "month": "2027-03", "net": 1177}, {"price": 9250, "month": "2027-03", "net": 1425}, {"price": 9500, "month": "2027-03", "net": 1672}, {"price": 9750, "month": "2027-03", "net": 1920}, {"price": 10000, "month": "2027-03", "net": 2167}, {"price": 10250, "month": "2027-03", "net": 2415}, {"price": 10500, "month": "2027-03", "net": 2662}, {"price": 10750, "month": "2027-03", "net": 2910}, {"price": 11000, "month": "2027-03", "net": 3157}, {"price": 11250, "month": "2027-03", "net": 3405}, {"price": 11500, "month": "2027-03", "net": 3558}, {"price": 11750, "month": "2027-03", "net": 3708}, {"price": 12000, "month": "2027-03", "net": 3857}, {"price": 12250, "month": "2027-03", "net": 4007}, {"price": 12500, "month": "2027-03", "net": 4156}, {"price": 11950, "month": "2027-04", "net": 3841}, {"price": 11730, "month": "2027-04", "net": 3709}, {"price": 11450, "month": "2027-04", "net": 3542}, {"price": 11280, "month": "2027-04", "net": 3440}, {"price": 11220, "month": "2027-04", "net": 3389}, {"price": 10980, "month": "2027-04", "net": 3151}, {"price": 10960, "month": "2027-04", "net": 3131}, {"price": 10930, "month": "2027-04", "net": 3101}, {"price": 10880, "month": "2027-04", "net": 3052}, {"price": 10700, "month": "2027-04", "net": 2874}, {"price": 10580, "month": "2027-04", "net": 2755}, {"price": 10450, "month": "2027-04", "net": 2626}, {"price": 9000, "month": "2027-04", "net": 1191}, {"price": 9250, "month": "2027-04", "net": 1438}, {"price": 9500, "month": "2027-04", "net": 1686}, {"price": 9750, "month": "2027-04", "net": 1933}, {"price": 10000, "month": "2027-04", "net": 2181}, {"price": 10250, "month": "2027-04", "net": 2428}, {"price": 10500, "month": "2027-04", "net": 2676}, {"price": 10750, "month": "2027-04", "net": 2923}, {"price": 11000, "month": "2027-04", "net": 3171}, {"price": 11250, "month": "2027-04", "net": 3418}, {"price": 11500, "month": "2027-04", "net": 3572}, {"price": 11750, "month": "2027-04", "net": 3721}, {"price": 12000, "month": "2027-04", "net": 3870}, {"price": 12250, "month": "2027-04", "net": 4020}, {"price": 12500, "month": "2027-04", "net": 4169}, {"price": 11950, "month": "2027-05", "net": 3854}, {"price": 11730, "month": "2027-05", "net": 3722}, {"price": 11450, "month": "2027-05", "net": 3555}, {"price": 11280, "month": "2027-05", "net": 3453}, {"price": 11220, "month": "2027-05", "net": 3402}, {"price": 10980, "month": "2027-05", "net": 3164}, {"price": 10960, "month": "2027-05", "net": 3144}, {"price": 10930, "month": "2027-05", "net": 3115}, {"price": 10880, "month": "2027-05", "net": 3065}, {"price": 10700, "month": "2027-05", "net": 2887}, {"price": 10580, "month": "2027-05", "net": 2768}, {"price": 10450, "month": "2027-05", "net": 2640}, {"price": 9000, "month": "2027-05", "net": 1204}, {"price": 9250, "month": "2027-05", "net": 1452}, {"price": 9500, "month": "2027-05", "net": 1699}, {"price": 9750, "month": "2027-05", "net": 1947}, {"price": 10000, "month": "2027-05", "net": 2194}, {"price": 10250, "month": "2027-05", "net": 2442}, {"price": 10500, "month": "2027-05", "net": 2689}, {"price": 10750, "month": "2027-05", "net": 2937}, {"price": 11000, "month": "2027-05", "net": 3184}, {"price": 11250, "month": "2027-05", "net": 3432}, {"price": 11500, "month": "2027-05", "net": 3585}, {"price": 11750, "month": "2027-05", "net": 3734}, {"price": 12000, "month": "2027-05", "net": 3884}, {"price": 12250, "month": "2027-05", "net": 4033}, {"price": 12500, "month": "2027-05", "net": 4183}, {"price": 11950, "month": "2027-06", "net": 3867}, {"price": 11730, "month": "2027-06", "net": 3736}, {"price": 11450, "month": "2027-06", "net": 3568}, {"price": 11280, "month": "2027-06", "net": 3467}, {"price": 11220, "month": "2027-06", "net": 3415}, {"price": 10980, "month": "2027-06", "net": 3178}, {"price": 10960, "month": "2027-06", "net": 3158}, {"price": 10930, "month": "2027-06", "net": 3128}, {"price": 10880, "month": "2027-06", "net": 3079}, {"price": 10700, "month": "2027-06", "net": 2900}, {"price": 10580, "month": "2027-06", "net": 2782}, {"price": 10450, "month": "2027-06", "net": 2653}, {"price": 9000, "month": "2027-06", "net": 1217}, {"price": 9250, "month": "2027-06", "net": 1465}, {"price": 9500, "month": "2027-06", "net": 1712}, {"price": 9750, "month": "2027-06", "net": 1960}, {"price": 10000, "month": "2027-06", "net": 2207}, {"price": 10250, "month": "2027-06", "net": 2455}, {"price": 10500, "month": "2027-06", "net": 2702}, {"price": 10750, "month": "2027-06", "net": 2950}, {"price": 11000, "month": "2027-06", "net": 3197}, {"price": 11250, "month": "2027-06", "net": 3445}, {"price": 11500, "month": "2027-06", "net": 3598}, {"price": 11750, "month": "2027-06", "net": 3748}, {"price": 12000, "month": "2027-06", "net": 3897}, {"price": 12250, "month": "2027-06", "net": 4047}, {"price": 12500, "month": "2027-06", "net": 4196}, {"price": 11950, "month": "2027-07", "net": 3879}, {"price": 11730, "month": "2027-07", "net": 3747}, {"price": 11450, "month": "2027-07", "net": 3580}, {"price": 11280, "month": "2027-07", "net": 3478}, {"price": 11220, "month": "2027-07", "net": 3426}, {"price": 10980, "month": "2027-07", "net": 3189}, {"price": 10960, "month": "2027-07", "net": 3169}, {"price": 10930, "month": "2027-07", "net": 3139}, {"price": 10880, "month": "2027-07", "net": 3090}, {"price": 10700, "month": "2027-07", "net": 2912}, {"price": 10580, "month": "2027-07", "net": 2793}, {"price": 10450, "month": "2027-07", "net": 2664}, {"price": 9000, "month": "2027-07", "net": 1229}, {"price": 9250, "month": "2027-07", "net": 1476}, {"price": 9500, "month": "2027-07", "net": 1724}, {"price": 9750, "month": "2027-07", "net": 1971}, {"price": 10000, "month": "2027-07", "net": 2219}, {"price": 10250, "month": "2027-07", "net": 2466}, {"price": 10500, "month": "2027-07", "net": 2714}, {"price": 10750, "month": "2027-07", "net": 2961}, {"price": 11000, "month": "2027-07", "net": 3209}, {"price": 11250, "month": "2027-07", "net": 3456}, {"price": 11500, "month": "2027-07", "net": 3610}, {"price": 11750, "month": "2027-07", "net": 3759}, {"price": 12000, "month": "2027-07", "net": 3908}, {"price": 12250, "month": "2027-07", "net": 4058}, {"price": 12500, "month": "2027-07", "net": 4207}], "floor": {"2027-01": 10868, "2027-02": 10854, "2027-03": 10841, "2027-04": 10828, "2027-05": 10814, "2027-06": 10801, "2027-07": 10789}, "type2": [{"contract": "2027-01", "settle": "2027-04", "price": 10597, "net": 2772, "is_center": false}, {"contract": "2027-01", "settle": "2027-05", "price": 10597, "net": 2785, "is_center": false}, {"contract": "2027-02", "settle": "2027-04", "price": 10542, "net": 2717, "is_center": true}, {"contract": "2027-02", "settle": "2027-05", "price": 10542, "net": 2730, "is_center": true}, {"contract": "2027-03", "settle": "2027-04", "price": 10492, "net": 2668, "is_center": false}, {"contract": "2027-03", "settle": "2027-05", "price": 10492, "net": 2681, "is_center": false}]};
+const $=id=>document.getElementById(id);
+const fmt=v=>Math.round(v).toLocaleString("ja-JP");
+const sgn=v=>(v<0?"−":"+")+fmt(Math.abs(v));
+const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e;};
+if(!S){
+  $("slNone").hidden=false; $("slBody").hidden=true;
+}else{
+  const T=S.floor_target;
+  $("slAsof").textContent="データ "+S.as_of;
+  if(S.plan!=null) $("slPlan").textContent=fmt(S.plan); else $("slPlanBox").hidden=true;
+  document.querySelectorAll("[data-target]").forEach(e=>{e.textContent=fmt(T);});
+  $("slFee").textContent=`仲介手数料は確定した条件（${S.fee_text}）で計算`;
+  // 相場の見込みの行（読むだけ。一覧の計算へ入れるボタンは置かない）
+  if(S.type2.length){
+    $("slT2").hidden=false;
+    S.type2.forEach(r=>{
+      const tr=document.createElement("tr"); tr.dataset.t2=r.is_center?"center":"side";
+      [r.contract,r.settle,fmt(r.price)+" 万",fmt(r.net)+" 万",sgn(r.net-T)+" 万"].forEach(s=>{const td=el("td",s);td.className="num";tr.appendChild(td);});
+      $("slT2Rows").appendChild(tr);
+    });
+  }
+  // 価格 × 決済月の入金額（確定した手数料の行だけが埋まっている）
+  const key=(p,m)=>p+"|"+m;
+  const net=new Map(S.cells.map(c=>[key(c.price,c.month),c.net]));
+  S.ladder.forEach(p=>{const o=el("option",fmt(p)+(S.labels[p]?`（${S.labels[p]}）`:""));o.value=p;$("slPrice").appendChild(o);});
+  const custom=el("option","自由入力"); custom.value="custom"; $("slPrice").appendChild(custom);
+  S.months.forEach(m=>{const o=el("option",m);o.value=m;$("slMonth").appendChild(o);});
+  $("slPrice").value=String(S.default_price);
+  if(S.months.includes(S.default_month)) $("slMonth").value=S.default_month;
+  function draw(){
+    const typed=$("slPrice").value==="custom", month=$("slMonth").value;
+    $("slCustomWrap").hidden=!typed;
+    const price=typed?+$("slCustom").value:+$("slPrice").value;
+    // 入金額の表には選択肢より細かい価格の行もある。表に無い価格は、その決済月の行の両隣の間を直線で補う
+    const row=S.cells.filter(c=>c.month===month).sort((a,b)=>a.price-b.price);
+    let n=net.get(key(price,month)), interp=false;
+    if(n==null && price>0){
+      const hi=row.find(x=>x.price>price), lo=[...row].reverse().find(x=>x.price<price);
+      if(lo&&hi){ n=lo.net+(price-lo.price)/(hi.price-lo.price)*(hi.net-lo.net); interp=true; }
+    }
+    $("slInterp").hidden=!interp;
+    if(n!=null){
+      const d=Math.round(n)-T;
+      $("slNet").textContent=fmt(n);
+      $("slMargin").textContent=`入金 ${fmt(T)} 万との差: ${sgn(d)} 万`;
+      $("slMargin").dataset.sign=d<0?"minus":"plus";
+    }else{
+      $("slNet").textContent="—";
+      $("slMargin").textContent=row.length?`この価格は入金額の表の範囲（${fmt(row[0].price)}〜${fmt(row[row.length-1].price)} 万）の外なので未算出`:"この決済月の入金額は表に無い";
+      delete $("slMargin").dataset.sign;
+    }
+    const f=S.floor[month];
+    $("slFloor").textContent=f!=null?`この決済月に入金 ${fmt(T)} 万となる成約価格: ${fmt(f)} 万`:"";
+  }
+  $("slPrice").addEventListener("change",draw);
+  $("slCustom").addEventListener("input",draw);
+  $("slMonth").addEventListener("change",draw);
+  draw();
+}
+</script>
+</body>
+</html>
